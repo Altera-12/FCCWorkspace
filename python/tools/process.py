@@ -183,8 +183,7 @@ def preload_hists(
 
     if not_found:
         for proc, histos in not_found.items():
-            LOGGER.warning(
-                f"Problem for {proc}, Couldn't find {' '.join(histos)}")
+            LOGGER.warning(f"Problem for {proc}, Couldn't find {' '.join(histos)}")
 
     LOGGER.info(f'Preloading complete. Cached {len(HIST_CACHE)} files\n')
 

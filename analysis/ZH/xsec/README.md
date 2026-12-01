@@ -22,7 +22,7 @@ The analysis workflow follows a sequential pipeline consisting of six main stage
 
 - **`5-Fit/`** — Performs maximum likelihood fits to extract the ZH cross-section. Validates fitting procedures through bias tests by using pseudo-data.
 
-- **`6-Self-coupling`** - Performs maximum likelihood fits with signal strength parametrization by using SMEFT models to extract the Higgs self-coupling precision
+- **`6-Self-coupling/`** - Performs maximum likelihood fits with signal strength parametrization by using SMEFT models to extract the Higgs self-coupling precision
 
 ### Core Components
 

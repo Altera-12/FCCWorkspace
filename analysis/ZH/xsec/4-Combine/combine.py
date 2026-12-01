@@ -92,7 +92,7 @@ def main() -> None:
 
             # Define systematic uncertainties
             # (1% log-normal normalization, uncorrelated)
-            systs = {f'{proc}_norm':{'type':'lnN', 'value':1.01, 'procs':[proc]} for proc in bkg_procs.keys()}
+            systs = {f'{proc}_norm': {'type':'lnN', 'value':1.01, 'procs':[proc]} for proc in bkg_procs.keys()}
             systs_procs = {}
             for sel in sels:
                 inputDir  = loc.get('HIST_PROC', cat, ecm, sel)

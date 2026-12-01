@@ -28,7 +28,7 @@ from typing import Callable, TYPE_CHECKING
 if TYPE_CHECKING:
     import pandas as pd
 
-from logger import get_logger
+from logger import INSPECT, get_logger
 LOGGER = get_logger(__name__)
 
 
@@ -260,8 +260,8 @@ def Significance(
     b_vals, b_w = df_b[column].values, df_b[weight].values
 
     S0, B0 = s_w.sum(), b_w.sum()
-    LOGGER.debug(f'Initial:   S0 = {S0:.2f}, B0 = {B0:.2f}')
-    LOGGER.debug(f'Inclusive: Z  = {func(S0, B0):.2f}')
+    LOGGER.log(INSPECT, f'Initial:   S0 = {S0:.2f}, B0 = {B0:.2f}')
+    LOGGER.log(INSPECT, f'Inclusive: Z  = {func(S0, B0):.2f}')
 
     # Bin data once and compute cumulative sums
     edges     = np.linspace(*score_range, nbins + 1)

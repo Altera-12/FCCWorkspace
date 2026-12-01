@@ -53,7 +53,6 @@ def add_cat_argument(
         group: _ArgumentGroup = parser.add_argument_group('General arguments')
 
     # Use metavar to show a concise pattern instead of listing all choices
-    metavar = 'CHANNELS' if multi else 'CHANNEL'
     help_text = ('Final state lepton category: ee, mumu' + ', qq' if allow_qq else '' +
                  (' or combinations separated by dash like ee-mumu' if multi else '') +
                  f' (default: "{def_value}")')
@@ -63,7 +62,7 @@ def add_cat_argument(
         type=str,
         default=def_value,
         choices=choices,
-        metavar=metavar,
+        metavar='CHANNELS' if multi else 'CHANNEL',
         help=help_text
     )
 
@@ -173,11 +172,11 @@ def add_verbose_argument(
         default=0, help='Show DEBUG messages'
     )
     verbosity.add_argument(
-        '-vv', '--trace', dest='verbose', action='store_const', const=2,
+        '-vv', '--more-verbose', dest='verbose', action='store_const', const=2,
         help='Show TRACE messages'
     )
     verbosity.add_argument(
-        '-vvv', '--all-logs', dest='verbose', action='store_const', const=3,
+        '-vvv', '--most-verbose', dest='verbose', action='store_const', const=3,
         help='Show all logging levels except inspection messages'
     )
     inspection = group.add_mutually_exclusive_group()
@@ -186,7 +185,7 @@ def add_verbose_argument(
         default=0, help='Show INSPECT messages (and warnings or higher)'
     )
     inspection.add_argument(
-        '-xx', '--inspect-debug', dest='inspect', action='store_const', const=2,
+        '-xx', '--more-inspect', dest='inspect', action='store_const', const=2,
         help='Also show INSPECT_DEBUG messages'
     )
 

@@ -93,6 +93,8 @@ class LocPath(str):
                 if not exist_ok or not os.path.isdir(self):
                     raise
 
+        return None
+
 
 
 ####################################
@@ -174,6 +176,7 @@ class locMeta(type):
                 return PathObj(str(obj))
 
         return obj
+
 
     def set_default_type(cls, type_: Type[str | Path] | str) -> None:
         """Set the default type for loc.ATTRIBUTE access and loc.get() calls.

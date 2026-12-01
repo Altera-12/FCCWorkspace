@@ -183,3 +183,5 @@ def log_msg(status: str, script: str, **variables: object) -> None:
     msg = f'{status}: [{script}] {details}'
     length = len(msg) + 2
     LOGGER.info('=' * length + '\n' + msg.center(length) + '\n' + '=' * length)
+
+    return None

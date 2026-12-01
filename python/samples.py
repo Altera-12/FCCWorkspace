@@ -257,8 +257,7 @@ def get_process_list(
             if all_train_sig:
                 sigs += [f'wzp6_ee_{x}H_H{y}_ecm{ecm}' for x in quarks for y in h_decays if 'noInv' not in y]
         else:
-            raise ValueError(
-                f'{cat} is not a valid category. Use [ee, mumu, qq].')
+            raise ValueError(f'{cat} is not a valid category. Use [ee, mumu, qq].')
     else:
         sigs = [f'wzp6_ee_{x}H_H{y}_ecm{ecm}' for x in z_decays for y in h_decays]
 

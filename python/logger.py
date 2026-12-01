@@ -237,8 +237,7 @@ def setup_logging(verbose: int | bool = 0, logger_name: str = 'FCCAnalysis',
     root_logger.propagate = False
 
     # Create formatter with the custom multi-line formatter
-    formatter = MultiLineFormatter(fmt='[%(levelname)s]: %(message)s',
-                                   color=sys.stdout.isatty() and 'NO_COLOR' not in os.environ)
+    formatter = MultiLineFormatter(fmt='[%(levelname)s]: %(message)s', color=sys.stdout.isatty() and 'NO_COLOR' not in os.environ)
 
     # Create and configure stream handler (console output)
     stream_handler = logging.StreamHandler(sys.stdout)
