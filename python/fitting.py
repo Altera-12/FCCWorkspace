@@ -114,6 +114,7 @@ def run_cmd(
     status, stamp = 'not-run', None
     try:
         if log_file is not None:
+            LOGGER.log(INSPECT, f'Sending output to {log_file}')
             with open(log_file, 'w') as out:
                 result = subprocess.run(cmd, stdout=out, stderr=subprocess.STDOUT, cwd=cwd, env=env, check=True)
         else:
@@ -181,7 +182,7 @@ def get_results(
         tree: dict[str, np.ndarray] = uproot.open(file)['limit'].arrays(params, library='np')
         for i, param in enumerate(params):
             bestfit = float(tree[param][0])
-            if bestfit < 0 and bestfit > -1e-2: bestfit = abs(bestfit)
+            if param == 'r' and bestfit < 0 and bestfit > -1e-2: bestfit = abs(bestfit)
             err_lo, err_hi = abs(float(tree[param][2 * i + 1]) - bestfit), abs(float(tree[param][2 * i + 2]) - bestfit)
             res[param] = {'best_fit': bestfit, 'err_lo': err_lo, 'err_hi': err_hi, 'err': (err_hi + err_lo) / 2}
 
@@ -256,6 +257,9 @@ def read_tree_data(
             x_data, inverse = np.unique(tree[param][mask], return_inverse=True)
             y_data = np.full(len(x_data), np.inf)
             np.minimum.at(y_data, inverse, 2 * tree["deltaNLL"][mask])
+            finite = np.isfinite(y_data)
+            if np.any(finite):
+                y_data[finite] -= np.min(y_data[finite])
             keep = y_data <= y_cut
             return x_data[keep], y_data[keep]
         elif other_params:
@@ -276,6 +280,10 @@ def read_tree_data(
     keep = np.diff(x_data, prepend=-np.inf) > 1e-8
     x_data, y_data = x_data[keep], y_data[keep]
     LOGGER.log(INSPECT, f'Removed {len(order)-len(x_data)} duplicate, {len(x_data)} points remaining')
+
+    finite = np.isfinite(y_data) & (y_data < 2 * 9999)
+    if np.any(finite):
+        y_data[finite] -= np.min(y_data[finite])
 
     # Remove points above y cutoff
     keep = y_data <= y_cut
@@ -428,7 +436,7 @@ def process_scan_2d(
         raise ValueError(f"Not enough points in {input_file}: {len(x)}")
 
     best_idx = z == z.min()
-    best_x, best_y = float(x[best_idx]), float(y[best_idx][0])
+    best_x, best_y = float(x[best_idx][0]), float(y[best_idx][0])
     LOGGER.log(INSPECT, f'Found best fit at {x_param} = {best_y}, {y_param} = {best_y}')
 
     return x, y, z, best_x, best_y

@@ -59,11 +59,10 @@ sels, sel = parse_sels(arg.sel, arg.cat, bool(arg.lep or arg.combine))  # arg.se
 
 # Bundle arguments for directory lookup
 args = [arg.cat, arg.ecm, ','.join(sorted(set(sels.values())))]
-lumi = (10.8 if arg.ecm==240 else (3.12 if arg.ecm==365 else -1)) if arg.rescaled else 1
 
 # Map fit mode (nominal vs bias test) to corresponding directory locations
 # This allows reusing code for both standard fits and bias test procedures
-location_map = {
+config = {
     False: {  # Nominal fit (standard measurement)
         'dir':  'FIT_NOMINAL',  # Main working directory
         'dc':   'FIT_CARD',     # Input datacard directory
@@ -82,9 +81,7 @@ location_map = {
         'scan': 'BIAS_SCAN',  # Check the fit stability
         'tp':   '2-bias',     # Type label for naming
     }
-}
-# Select configuration based on fit mode (nominal vs bias)
-config = location_map[arg.bias]
+}[arg.bias]
 
 # Resolve directory paths based on configuration and arguments
 dr:   PathObj = loc.get(config['dir'],  *args)   # Working directory
@@ -218,6 +215,8 @@ if __name__=='__main__':
         # Execute the fitting pipeline
         ret = do_fit(dr, ws)
         if ret != 0: exit(ret)
+
+        if arg.only_diag: exit(0)
 
         plot_args = update_namespace(arg, cat=None if (arg.lep or arg.combine) else arg.cat, ecm=str(arg.ecm),
                                      sels=','.join(sorted(set(sels.values()))),

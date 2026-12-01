@@ -73,13 +73,16 @@ if any(p not in model_params for p in params):
 def main():
 
     colors  = ['blue', 'red', 'green', 'orange', 'purple', 'brown', 'pink', 'gray']
-    filename = f'higgsCombineXsec_{"_".join(model_params)}.MultiDimFit.mH125.root'
+    suffix = f'_{arg.target}' if arg.bias else ''
+    filename = f'higgsCombineXsec_{"_".join(model_params)}{suffix}.MultiDimFit.mH125.root'
+    ws_config = 'COEFF_WS' if arg.bias else 'SELF_WS'
+    result_config = 'COEFF_RESULT' if arg.bias else 'SELF_RESULT'
 
     # Individual plots for all combinations
     if arg.which == '':
         for cat, sel in [(c, s) for c in cats for s in sels]:
-            inputdir  = loc.get('SELF_WS',     cat, '', sel)
-            outputdir = loc.get('SELF_RESULT', cat, '', sel)
+            inputdir  = loc.get(ws_config, cat, '', sel)
+            outputdir = loc.get(result_config, cat, '', sel)
             scan = (inputdir / filename, "Observed", next(iter(colors)))
             for param in params:
                 other_params = [p for p in params if p!=param] if len(params)>1 else []
@@ -105,7 +108,7 @@ def main():
             all_scans = []
             for i, var_val in enumerate(varying):
                 param = list(fixed_vals).insert(insert_pos, var_val)
-                all_scans.append((loc.get('SELF_WS', *param) / filename, str(var_val), colors[i % len(colors)]))
+                all_scans.append((loc.get(ws_config, *param) / filename, str(var_val), colors[i % len(colors)]))
 
             out = loc.get('PLOT_SCAN') / arg.which
             out.mkdir(exist_ok=True, parents=True)

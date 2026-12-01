@@ -2,7 +2,7 @@ from pathlib import Path
 from typing import Any, Callable
 import subprocess
 
-from logger import get_logger
+from logger import INSPECT, get_logger
 
 LOGGER = get_logger(__name__)
 
@@ -27,17 +27,13 @@ def do_combine_mass(
     datacard_path.write_text(datacard)
 
     if remove_systematic:
-        lines = [line for line in datacard.splitlines(True)
-                 if remove_systematic not in line]
+        lines = [line for line in datacard.splitlines(True) if remove_systematic not in line]
         datacard_path.write_text(''.join(lines))
 
     workspace_writer(run_path)
 
     output = run_path / 'ws.root'
-    command = [
-        'text2workspace.py', 'datacard.txt', '-o', 'ws.root', '-v', '10',
-        '--X-allow-no-background',
-    ]
+    command = ['text2workspace.py', 'datacard.txt', '-o', 'ws.root', '-v', '10', '--X-allow-no-background',]
     if text2workspace_args:
         command.extend(text2workspace_args)
     subprocess.run(command, cwd=run_path, check=True)
@@ -108,7 +104,7 @@ def datacard_txt(
     if mc_stats: dc_lines.append('* autoMCStats 1 1')
 
     dc_txt = '\n'.join(dc_lines) + '\n'
-    LOGGER.debug('\n'+dc_txt+'\n')
+    LOGGER.log(INSPECT, '\n'+dc_txt+'\n')
 
     return dc_txt
 
@@ -151,7 +147,7 @@ def datacard_txt_ws(
     dc_lines += [f'{name:<12} param 0 1' for name in params]
 
     dc_txt = '\n'.join(dc_lines) + '\n'
-    LOGGER.info('\n'+dc_txt+'\n')
+    LOGGER.log(INSPECT, '\n'+dc_txt+'\n')
 
     return dc_txt
 
@@ -262,9 +258,7 @@ def datacard_root(
 
             for i, cat in enumerate(categories):
                 for proc, proc_sources in target_sources.items():
-                    variation = get_hist(proc_sources,
-                                         hNames[i] + f'_{systName}{direction}',
-                                         cat, scales)
+                    variation = get_hist(proc_sources, hNames[i] + f'_{systName}{direction}', cat, scales)
                     hist = variation.Clone(f'{cat}_{proc}_{systName}{direction}')
                     hist.SetDirectory(0)
                     hists.append(hist)
@@ -290,6 +284,7 @@ def write_datacards(
             hist.Write()
     return None
 
+
 def do_combine(
         inputDir: str,
         outputDir: str,
@@ -313,5 +308,5 @@ def do_combine(
         rebin, intLumi, scales, only_asimov
     )
     write_datacards(outputDir, dc_txt, hists, hists_asimov, suffix)
-    LOGGER.debug(f'Written datacard at {outputDir}/datacard{suffix}.root')
-    LOGGER.debug(f'Written datacard at {outputDir}/datacard{suffix}.txt')
+    LOGGER.log(INSPECT, f'Written datacard at {outputDir}/datacard{suffix}.root')
+    LOGGER.log(INSPECT, f'Written datacard at {outputDir}/datacard{suffix}.txt')

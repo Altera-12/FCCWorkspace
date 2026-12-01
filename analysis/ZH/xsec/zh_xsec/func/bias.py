@@ -128,6 +128,27 @@ def make_datacard(
                f'_{target}')
 
 
+def make_self_datacard(
+    inputDir: str,
+    outputDir: str,
+    variation: float,
+    hist_names: list[str],
+    categories: list[str],
+    sig_procs: dict[str, list[str]],
+    bkg_procs: dict[str, list[str]],
+    rebin: int = 1,
+    intLumi: float = 1,
+    mc_stats: bool = False,
+    suffix: str = '',
+) -> None:
+    '''Write a self-coupling bias datacard with uniformly scaled Asimov signal.'''
+    scales = {sample: variation for samples in sig_procs.values() for sample in samples}
+    systs = {f'{proc}_norm': {'type': 'lnN', 'value': 1.01, 'procs': [proc]} for proc in bkg_procs}
+
+    do_combine(inputDir, outputDir, hist_names, categories, sig_procs, bkg_procs,
+               systs, {}, rebin, intLumi, scales, True, mc_stats, suffix)
+
+
 def bias_to_txt(
     outputdir: str,
     bias: list[float],

@@ -551,6 +551,29 @@ def add_nlo_args(parser: ArgumentParser) -> None:
         help='Profile the other parameters to do the fit (only available for multi-parameter fit)'
     )
 
+def add_nlo_bias_args(parser: ArgumentParser) -> None:
+    args = parser.add_argument_group('Self-coupling bias test arguments')
+    args.add_argument(
+        '--coefficients',
+        nargs='+',
+        default=[],
+        metavar='NAME=VALUE',
+        help='Injected coefficients as separate or comma-separated NAME=VALUE pairs; unspecified coefficients default to zero'
+    )
+    args.add_argument(
+        '--Lambda',
+        type=float,
+        default=1.,
+        help='Heavy scale of new physics (default: 1 TeV)'
+    )
+    args.add_argument(
+        '--use-NLO',
+        action='store_true',
+        default=False,
+        help='Use the NLO cross-section as bbase for the correction computation'
+    )
+
+
 
 
 # ==================================================================#
@@ -766,6 +789,19 @@ def self_coupling_fit_parser(description: str | None = None) -> ArgumentParser:
         include_sel=True)
     add_fit_args(parser, 30)
     add_nlo_args(parser)
+    add_bias_fit_args(parser)
+    return parser
+
+
+def self_coupling_bias_test_parser(description: str | None = None) -> ArgumentParser:
+    parser = base_parser(
+        description or 'Self-coupling Bias Test Script',
+        include_cat=True, allow_empty=True,
+        include_sel=True)
+    add_fit_args(parser, 30)
+    add_nlo_args(parser)
+    add_combine_args(parser)
+    add_nlo_bias_args(parser)
     return parser
 
 # Parser for 6-Self-coupling/plots.py
@@ -912,5 +948,6 @@ def create_parser(
     elif directory == '6-Self-coupling':
         if script == 'fit':   return self_coupling_fit_parser(description)
         if script == 'plots': return self_coupling_plots_parser(description)
+        if script == 'bias_test': return self_coupling_bias_test_parser(description)
 
     raise ValueError(f'Unknown parser script: {directory}/{script}')

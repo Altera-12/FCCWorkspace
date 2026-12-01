@@ -116,7 +116,7 @@ def to_kappa(
 ### PHYSICS MODEL HELPERS ###
 #############################
 
-def get_coeff(wilson: str, ecm: int, lbda: float | int = 1, LO: bool = True) -> float:
+def get_coeff(wilson: str, ecm: int, lbda: float | int = 1, NLO: bool = False) -> float:
     '''Get the contribution for the Wilson coefficient considered'''
     import math
 
@@ -124,8 +124,8 @@ def get_coeff(wilson: str, ecm: int, lbda: float | int = 1, LO: bool = True) -> 
     qed  = table[wilson][ecm]['QED']
     bar  = table[wilson][ecm]['bar']
 
-    if LO: ratio = xsec['weak'][ecm] / xsec['LO'][ecm]  / lbda**2
-    else:  ratio = xsec['weak'][ecm] / xsec['NLO'][ecm] / lbda**2
+    if NLO: ratio = xsec['weak'][ecm] / xsec['NLO'][ecm] / lbda**2
+    else:   ratio = xsec['weak'][ecm] / xsec['LO'][ecm]  / lbda**2
     coeff = weak + qed + bar * math.log(240**2 / ecm**2)
 
     return ratio * coeff

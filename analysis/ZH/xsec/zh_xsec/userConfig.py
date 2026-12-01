@@ -61,13 +61,13 @@ input_vars_qq = (
 repo = str(PathObj(__file__).parent.parent.resolve())
 
 # Base locations. Each numbered root is a complete stage of the workflow.
-loc.ROOT      = LocPath(repo)                       # Repository root
-loc.PACKAGE   = LocPath(f'{repo}/zh_xsec')          # Shared Python package
-loc.OUT       = LocPath(f'{repo}/output')           # All generated output
-loc.DATA      = LocPath(f'{repo}/output/data')      # Generated data files
-loc.PLOTS     = LocPath(f'{repo}/output/plots')     # Generated plots
-loc.TMP       = LocPath(f'{repo}/output/tmp')       # Temporary files
-loc.JSON      = LocPath(f'{repo}/output/tmp/json')  # json files directory
+loc.ROOT    = LocPath(repo)                       # Repository root
+loc.PACKAGE = LocPath(f'{repo}/zh_xsec')          # Shared Python package
+loc.OUT     = LocPath(f'{repo}/output')           # All generated output
+loc.DATA    = LocPath(f'{repo}/output/data')      # Generated data files
+loc.PLOTS   = LocPath(f'{repo}/output/plots')     # Generated plots
+loc.TMP     = LocPath(f'{repo}/output/tmp')       # Temporary files
+loc.JSON    = LocPath(f'{repo}/output/tmp/json')  # json files directory
 
 # Data output's main directories
 loc.EVENTS_DIR = LocPath(f'{repo}/output/data/1-events')       # 1. Event samples
@@ -90,8 +90,8 @@ loc.HIST_RAW   = LocPath(f'{repo}/output/data/2-histograms/2-raw-hists/ecm/cat')
 loc.HIST_PROC  = LocPath(f'{repo}/output/data/2-histograms/3-processed/ecm/cat/sel')   # Processed histograms
 
 # MVA: ecm, cat, and sel are path placeholders.
-loc.MVA_INPUT  = LocPath(f'{repo}/output/data/3-MVA/1-inputs/ecm/cat/sel')   # MVA input variables
-loc.MVA_MODEL  = LocPath(f'{repo}/output/data/3-MVA/2-bdt/ecm/cat/sel')      # Trained BDT models
+loc.MVA_INPUT = LocPath(f'{repo}/output/data/3-MVA/1-inputs/ecm/cat/sel')   # MVA input variables
+loc.MVA_MODEL = LocPath(f'{repo}/output/data/3-MVA/2-bdt/ecm/cat/sel')      # Trained BDT models
 
 # Plots: keep the same numbered order as the analysis stages.
 loc.PLOT_INPUT = LocPath(f'{repo}/output/plots/1-MVAInputs/ecm/cat')     # Input distributions
@@ -105,11 +105,11 @@ loc.FIT         = LocPath(f'{repo}/output/data/4-combine/sel/ecm/cat')          
 loc.FIT_NOMINAL = LocPath(f'{repo}/output/data/4-combine/sel/ecm/cat/1-nominal')   # Nominal fit
 loc.FIT_BIAS    = LocPath(f'{repo}/output/data/4-combine/sel/ecm/cat/2-bias')      # Bias tests
 
-loc.FIT_LOG     = LocPath(f'{repo}/output/data/4-combine/sel/ecm/cat/1-nominal/log')        # Fit logs
-loc.FIT_RESULT  = LocPath(f'{repo}/output/data/4-combine/sel/ecm/cat/1-nominal/results')    # Fit results
-loc.FIT_CARD    = LocPath(f'{repo}/output/data/4-combine/sel/ecm/cat/1-nominal/datacard')   # Nominal datacards
-loc.FIT_SCAN    = LocPath(f'{repo}/output/data/4-combine/sel/ecm/cat/1-nominal/fastscan')   # Fast scans
-loc.FIT_WS      = LocPath(f'{repo}/output/data/4-combine/sel/ecm/cat/1-nominal/WS')         # Workspaces
+loc.FIT_LOG    = LocPath(f'{repo}/output/data/4-combine/sel/ecm/cat/1-nominal/log')        # Fit logs
+loc.FIT_RESULT = LocPath(f'{repo}/output/data/4-combine/sel/ecm/cat/1-nominal/results')    # Fit results
+loc.FIT_CARD   = LocPath(f'{repo}/output/data/4-combine/sel/ecm/cat/1-nominal/datacard')   # Nominal datacards
+loc.FIT_SCAN   = LocPath(f'{repo}/output/data/4-combine/sel/ecm/cat/1-nominal/fastscan')   # Fast scans
+loc.FIT_WS     = LocPath(f'{repo}/output/data/4-combine/sel/ecm/cat/1-nominal/WS')         # Workspaces
 
 loc.BIAS_LOG    = LocPath(f'{repo}/output/data/4-combine/sel/ecm/cat/2-bias/log')              # Bias logs
 loc.BIAS_RESULT = LocPath(f'{repo}/output/data/4-combine/sel/ecm/cat/2-bias/results/1-bias')   # Bias test results
@@ -119,9 +119,17 @@ loc.BIAS_SCAN   = LocPath(f'{repo}/output/data/4-combine/sel/ecm/cat/2-bias/fast
 loc.BIAS_WS     = LocPath(f'{repo}/output/data/4-combine/sel/ecm/cat/2-bias/WS')               # Bias workspaces
 
 # Self-coupling outputs: sel and cat are path placeholders.
-loc.SELF        = LocPath(f'{repo}/output/data/5-nlo/sel/cat')            # Self-coupling output root
-loc.SELF_LOG    = LocPath(f'{repo}/output/data/5-nlo/sel/cat/log')        # Self-coupling logs
-loc.SELF_RESULT = LocPath(f'{repo}/output/data/5-nlo/sel/cat/results')    # Self-coupling results
-loc.SELF_CARD   = LocPath(f'{repo}/output/data/5-nlo/sel/cat/datacard')   # Self-coupling datacards
-loc.SELF_SCAN   = LocPath(f'{repo}/output/data/5-nlo/sel/cat/fastscan')   # Self-coupling scans
-loc.SELF_WS     = LocPath(f'{repo}/output/data/5-nlo/sel/cat/WS')         # Self-coupling workspaces
+loc.SELF        = LocPath(f'{repo}/output/data/5-nlo/sel/cat/1-nominal')            # Self-coupling output root
+loc.SELF_LOG    = LocPath(f'{repo}/output/data/5-nlo/sel/cat/1-nominal/log')        # Self-coupling logs
+loc.SELF_RESULT = LocPath(f'{repo}/output/data/5-nlo/sel/cat/1-nominal/results')    # Self-coupling results
+loc.SELF_CARD   = LocPath(f'{repo}/output/data/5-nlo/sel/cat/1-nominal/datacard')   # Self-coupling datacards
+loc.SELF_SCAN   = LocPath(f'{repo}/output/data/5-nlo/sel/cat/1-nominal/fastscan')   # Self-coupling scans
+loc.SELF_WS     = LocPath(f'{repo}/output/data/5-nlo/sel/cat/1-nominal/WS')         # Self-coupling workspaces
+
+# Self-coupling outputs: sel and cat are path placeholders.
+loc.COEFF        = LocPath(f'{repo}/output/data/5-nlo/sel/cat/2-bias')            # Self-coupling output root
+loc.COEFF_LOG    = LocPath(f'{repo}/output/data/5-nlo/sel/cat/2-bias/log')        # Self-coupling logs
+loc.COEFF_RESULT = LocPath(f'{repo}/output/data/5-nlo/sel/cat/2-bias/results')    # Self-coupling results
+loc.COEFF_CARD   = LocPath(f'{repo}/output/data/5-nlo/sel/cat/2-bias/datacard')   # Self-coupling datacards
+loc.COEFF_SCAN   = LocPath(f'{repo}/output/data/5-nlo/sel/cat/2-bias/fastscan')   # Self-coupling scans
+loc.COEFF_WS     = LocPath(f'{repo}/output/data/5-nlo/sel/cat/2-bias/WS')         # Self-coupling workspaces

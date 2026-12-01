@@ -42,24 +42,28 @@ from zh_xsec.func.bias import make_datacard, bias_to_txt
 ### CONFIGURATION AND SETUP ###
 ###############################
 
-if (arg.cat and arg.lep) or (arg.cat and arg.combine):
-    raise ValueError("Cannot use '--cat' and '--lep' or '--combine' at the same time")
-if arg.lep and arg.combine:
-    raise ValueError("Cannot use '--lep' and '--combine' at the same time")
+if (arg.cat and (arg.lep or arg.combine)) or (arg.lep and arg.combine):
+    raise ValueError("Cannot use '--cat', '--lep' and '--combine' together")
 if arg.lep:     arg.cat = 'leptonic'
 if arg.combine: arg.cat = 'combined'
+if not arg.cat: raise ValueError('Choose a category with --cat, --lep or --combine')
 
 # Bundle parsed arguments for configuration
-_, sel = parse_sels(arg.sel, arg.cat, bool(arg.lep or arg.combine))  # arg.sel is kept raw for fit.py
+sels, sel = parse_sels(arg.sel, arg.cat, bool(arg.lep or arg.combine))
+if not sel: raise ValueError('No selection was defined, choose a selection to fit')
+
 cat, ecm, variation = arg.cat, arg.ecm, arg.pert  # Perturbation factor for bias test
 lumi = 10.8 if ecm==240 else (3.12 if ecm==365 else -1)    # Integrated luminosity [ab^-1]
 
+args = [cat, ecm, ','.join(sorted(set(sels.values())))]
+input_sel = sels.get(cat, sel)
+
 # Resolve directory paths for bias test results and input
-inputDir   = loc.get('HIST_PROC',   cat, ecm, sel)
-outputDir  = loc.get('BIAS_RESULT', cat, ecm, sel)
-bias_fit   = loc.get('BIAS_FIT',    cat, ecm, sel)
-fit_dir    = loc.get('FIT_RESULT',  cat, ecm, sel)
-datacard   = loc.get('BIAS_CARD',   cat, ecm, sel)
+inputDir   = loc.get('HIST_PROC',   cat, ecm, input_sel)
+outputDir  = loc.get('BIAS_RESULT', *args)
+bias_fit   = loc.get('BIAS_FIT',    *args)
+fit_dir    = loc.get('FIT_RESULT',  *args)
+datacard   = loc.get('BIAS_CARD',   *args)
 
 ENV = os.environ.copy()
 
@@ -119,7 +123,7 @@ def run_fit(target: str) -> float:
                       float_bkg, rebin, intLumi, mc_stats)
 
     fit_args = update_namespace(arg, cat=None if (arg.lep or arg.combine) else arg.cat, bias=True,
-                                ecm=str(arg.ecm), sels=arg.sel, timer=False, print=False, target=target)
+                                ecm=str(arg.ecm), sel=arg.sel, timer=False, print=False, target=target)
     cmd = ['python', 'fit.py'] + get_extra_args(fit_args, {'directory': '5-Fit', 'script': 'fit'}, create_parser)
     run_cmd(cmd, None, Path(__file__).parent, ENV)
 
@@ -162,7 +166,7 @@ def main() -> None:
                         'procs': procs, 'ecm': ecm, 'lumi': lumi, 'pert': variation}
                 # Create plots for high and low selection regions
                 for sel_suffix in ['high', 'low']:
-                    PseudoRatio(**args, cat=f'{cat}_{sel_suffix}', sel=f'{sel}_{sel_suffix}')
+                    PseudoRatio(**args, cat=f'{cat}_{sel_suffix}', sel=f'{input_sel}_{sel_suffix}')
 
         # Save bias results to CSV file
         LOGGER.debug('Saving bias in a .csv file')
