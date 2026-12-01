@@ -129,7 +129,7 @@ def run_fit() -> tuple[dict[str, dict[str, float]], dict[str, dict[str, float]]]
                                rebin, luminosity, mc_stats, f'_{ecm}_{cat}_signal')
 
     fit_args = update_namespace(arg, cat=None if (arg.lep or arg.combine) else arg.cat,
-                                bias=True, target='signal', sel=arg.sel, timer=False, print=True)
+                                bias=True, target='signal', sel=arg.sel, timer=False, do_profile=True)
     cmd = ['python', 'fit.py'] + get_extra_args(
         fit_args, {'directory': '6-Self-coupling', 'script': 'fit'}, create_parser)
     ret = run_cmd(cmd, None, Path(__file__).parent, ENV)
