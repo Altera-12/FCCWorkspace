@@ -115,9 +115,7 @@ def make_datacard(
     scales  = scaling(sig_procs, target, variation, proc_scales.get('ZH', 1.0))
     scales |= {s: proc_scales.get(p, 1.0) for p, samples in bkg_procs.items() for s in samples}
 
-    if float_bkg:
-        sig_procs, bkg_procs = sig_procs | bkg_procs, {}
-
+    if float_bkg: sig_procs, bkg_procs = sig_procs | bkg_procs, {}
     if freeze_bkg:
         systs = {f'{p}_norm': {'type': 'lnN', 'value': 1.000000005, 'procs': [p]} for p in sig_procs}
     else:
@@ -126,6 +124,8 @@ def make_datacard(
     do_combine(inputDir, outputDir, hist_names, categories, sig_procs, bkg_procs,
                systs, systs_procs, rebin, intLumi, scales, True, mc_stats,
                f'_{target}')
+
+    return None
 
 
 def make_self_datacard(
@@ -136,17 +136,31 @@ def make_self_datacard(
     categories: list[str],
     sig_procs: dict[str, list[str]],
     bkg_procs: dict[str, list[str]],
+    systs_procs: dict[str, list[str]],
+    freeze_bkg: bool = False,
+    float_bkg: bool = False,
     rebin: int = 1,
     intLumi: float = 1,
     mc_stats: bool = False,
     suffix: str = '',
 ) -> None:
     '''Write a self-coupling bias datacard with uniformly scaled Asimov signal.'''
+
+    if freeze_bkg and float_bkg:
+        raise ValueError("Can't freeze and float the background at the same time, choose one option")
+
     scales = {sample: variation for samples in sig_procs.values() for sample in samples}
-    systs = {f'{proc}_norm': {'type': 'lnN', 'value': 1.01, 'procs': [proc]} for proc in bkg_procs}
+
+    if float_bkg: sig_procs, bkg_procs = sig_procs | bkg_procs, {}
+    if freeze_bkg:
+        systs = {f'{p}_norm': {'type': 'lnN', 'value': 1.000000005, 'procs': [p]} for p in sig_procs}
+    else:
+        systs = {f'{p}_norm': {'type': 'lnN', 'value': 1.01, 'procs': [p]} for p in bkg_procs}
 
     do_combine(inputDir, outputDir, hist_names, categories, sig_procs, bkg_procs,
-               systs, {}, rebin, intLumi, scales, True, mc_stats, suffix)
+               systs, systs_procs, rebin, intLumi, scales, True, mc_stats, suffix)
+
+    return None
 
 
 def bias_to_txt(

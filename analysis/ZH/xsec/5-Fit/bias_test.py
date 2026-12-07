@@ -77,8 +77,8 @@ mc_stats = arg.mc_stats    # Include MC statistical uncertainties (default: Fals
 rebin    = arg.rebin       # Histogram rebinning factor (1 = no rebinning)
 intLumi  = arg.intLumi     # Luminosity scaling factor for normalization
 tot      = arg.tot         # Use all Z decays for the signal
-freeze_bkg = arg.freeze    # Freeze the backgrounds for the fit
-float_bkg  = arg.float     # Make the background float during the fit
+freeze_bkg  = arg.freeze   # Freeze the backgrounds for the fit
+float_bkg   = arg.float    # Make the background float during the fit
 systs_procs = {}           # Systematics parameters (to be implemented)
 
 # Select cross-section scale: polarization or ILC configuration

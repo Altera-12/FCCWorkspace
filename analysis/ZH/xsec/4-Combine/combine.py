@@ -61,7 +61,7 @@ hist_names_dict = {
     'had': ['zqq_m_recoil_m_mva_fit_high_1D', 'zqq_m_recoil_m_mva_fit_low_1D']
 }
 # Category identifier
-cats_template: dict[str, list[str]] = {
+cat_template: dict[str, list[str]] = {
     'lep': ['z_cat_high', 'z_cat_low'],
     'had': ['z_cat_high', 'z_cat_low']
 }
@@ -75,19 +75,14 @@ cats_template: dict[str, list[str]] = {
 def main() -> None:
     for ecm in ecms:
         sig_procs = sig_procs_dict.get(ecm, {})
-        if arg.rescale:
-            lumi = (intLumi/10.8) if ecm=='240' else ((intLumi/3.12) if ecm=='365' else intLumi)
-        else:
-            lumi = 1
-        if not sig_procs:
-            LOGGER.warning('sig_procs is an empty dictionary')
+        if not sig_procs: LOGGER.warning('sig_procs is an empty dictionary')
+        
+        luminosity = intLumi / (10.8 if ecm=='240' else 3.12) if arg.rescale else intLumi
         for cat in cats:
-            bkg_procs_ecm = bkg_procs_dict.get(ecm, {})
-            bkg_procs     = bkg_procs_ecm.get(cat, bkg_procs_ecm['*'])
-            cat_template  = cats_template['had' if cat=='qq' else 'lep']
-            if not bkg_procs:
-                LOGGER.warning('bkg_procs is an empty dictionary')
-            categories = [c.replace('cat', cat) for c in cat_template]
+            bkg_procs = bkg_procs_dict[ecm].get(cat, bkg_procs_dict[ecm]['*'])
+            if not bkg_procs: LOGGER.warning('bkg_procs is an empty dictionary')
+            
+            categories = [c.replace('cat', cat) for c in cat_template['had' if cat=='qq' else 'lep']]
             hist_names = hist_names_dict['had' if cat=='qq' else 'lep']
 
             # Define systematic uncertainties
@@ -98,12 +93,8 @@ def main() -> None:
                 inputDir  = loc.get('HIST_PROC', cat, ecm, sel)
                 outputDir = loc.get('FIT_CARD',  cat, ecm, sel)
 
-                do_combine(
-                    inputDir, outputDir, hist_names,
-                    categories, sig_procs, bkg_procs, systs,
-                    systs_procs, rebin, lumi, scales,
-                    only_asimov, mc_stats
-                )
+                do_combine(inputDir, outputDir, hist_names, categories, sig_procs, bkg_procs, systs,
+                           systs_procs, rebin, luminosity, scales, only_asimov, mc_stats)
     return None
 
 

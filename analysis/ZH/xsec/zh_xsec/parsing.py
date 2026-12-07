@@ -561,6 +561,18 @@ def add_nlo_bias_args(parser: ArgumentParser) -> None:
         help='Injected coefficients as separate or comma-separated NAME=VALUE pairs; unspecified coefficients default to zero'
     )
     args.add_argument(
+            '--freeze',
+            action='store_true',
+            default=False,
+            help='Freeze background parameters'
+        )
+    args.add_argument(
+        '--float',
+        action='store_true',
+        default=False,
+        help='Float background parameters'
+    )
+    args.add_argument(
         '--Lambda',
         type=float,
         default=1.,
@@ -796,8 +808,7 @@ def self_coupling_fit_parser(description: str | None = None) -> ArgumentParser:
 def self_coupling_bias_test_parser(description: str | None = None) -> ArgumentParser:
     parser = base_parser(
         description or 'Self-coupling Bias Test Script',
-        include_cat=True, allow_empty=True,
-        include_sel=True)
+        include_cat=True, allow_empty=True, include_sel=True)
     add_fit_args(parser, 30)
     add_nlo_args(parser)
     add_combine_args(parser)

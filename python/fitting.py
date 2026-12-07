@@ -263,11 +263,18 @@ def read_tree_data(
             keep = y_data <= y_cut
             return x_data[keep], y_data[keep]
         elif other_params:
-            mask = np.ones(len(tree[param]), dtype=bool)
-            for other_param in other_params:
-                mask &= np.abs(tree[other_param]) <= eps
+            delta_nll = tree["deltaNLL"]
+            valid = np.isfinite(delta_nll) & (delta_nll < 9999)
+            mask = valid.copy()
+            if np.any(valid):
+                valid_indices = np.flatnonzero(valid)
+                best_index = valid_indices[np.argmin(delta_nll[valid])]
+                for other_param in other_params:
+                    best_value = tree[other_param][best_index]
+                    mask &= np.abs(tree[other_param] - best_value) <= eps
+                    LOGGER.log(INSPECT, f'Fixing {other_param} at best-fit value {best_value:.6g}')
             x_data = tree[param][mask]
-            y_data = 2 * tree["deltaNLL"][mask]
+            y_data = 2 * delta_nll[mask]
         else:
             x_data = tree[param]
             y_data = 2 * tree["deltaNLL"]
