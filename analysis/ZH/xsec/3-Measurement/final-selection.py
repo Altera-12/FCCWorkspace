@@ -112,13 +112,7 @@ theta_miss = 0.995 if cat=='qq' else 0.99
 
 
 # Selection cut dictionary (key = selection name used in outputs)
-cutList: dict[str, str] = {
-    'Baseline':      Baseline,
-    'Baseline_miss': Baseline_miss,
-    'Baseline_sep':  Baseline + f' && ((visibleEnergy > {E_vis}) || (visibleEnergy < {E_vis} && cosTheta_miss < {theta_miss}))',
-    'Baseline_vis':  Baseline + f' &&   visibleEnergy > {E_vis}',
-    'Baseline_inv':  Baseline + f' &&   visibleEnergy < {E_vis}'
-}
+cutList: dict[str, str] = {}
 if arg.do_sel0:
     sel0 = 'sel0' + ('_test' if test else ('_jan' if jan else ''))
     cutList[sel0] = 'return true;'  # No cuts selection (optional)
@@ -128,13 +122,20 @@ if  test:
 elif jan:
     cutList['jan'] = Baseline_miss  # Selection for Jan's jet definition
     cutList['JAN'] = Baseline_old   # Old selection for comparison with Jan's definition
+else:
+    cutList['Baseline']      = Baseline
+    cutList['Baseline_miss'] = Baseline_miss
+    cutList['Baseline_sep']  = Baseline + f' && ((visibleEnergy > {E_vis}) || (visibleEnergy < {E_vis} && cosTheta_miss < {theta_miss}))'
+    cutList['Baseline_vis']  = Baseline + f' &&   visibleEnergy > {E_vis}',
+    cutList['Baseline_inv']  = Baseline + f' &&   visibleEnergy < {E_vis}',
+
 
 # Select selection to process and split them into high/low BDT score regions
 cutList = {sel:cuts for sel, cuts in cutList.items() if (sel in sels or 'all' in sels)}
 cutList = make_high_low(cutList, bdt_cut, list(cutList.keys()))
 if len(cutList) == 0:
     raise ValueError('No selection were chosen, choose at least one')
-length = max([len(sel) for sel in cutList.keys()]) + 2
+length = max([len(sel) for sel in cutList.keys()])
 LOGGER.info('Using:\n\t' + '\n\t'.join(['{}: {}'.format(f'{sel:<{length}}', cut) for sel, cut in cutList.items()]))
 
 

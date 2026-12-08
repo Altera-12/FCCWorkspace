@@ -101,6 +101,10 @@ elif jan: cutList['jan']      = Baseline  # Selection for Jan's jet definition
 else:     cutList['Baseline'] = Baseline  # Selection for Baseline
 
 cutList = {sel:cuts for sel, cuts in cutList.items() if (sel in sels or 'all' in sels)}
+if len(cutList) == 0:
+    raise ValueError('No selection were chosen, choose at least one')
+length = max([len(sel) for sel in cutList.keys()])
+LOGGER.info('Using:\n\t' + '\n\t'.join(['{}: {}'.format(f'{sel:<{length}}', cut) for sel, cut in cutList.items()]))
 
 # Save ROOT TTrees in addition to histograms (for BDT training)
 doTree = False if 'sel0' in cutList else arg.do_tree  # Do not write TTree if sel0 is in cutList
