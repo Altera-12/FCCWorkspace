@@ -223,8 +223,8 @@ def define_systs(df: 'ROOT.ROOT.RDataFrame',
                  ) -> 'ROOT.ROOT.RDataFrame':
 
     # sqrt(s) uncertainty
-    df = df.Define('zll_recoil_m_sqrtsUp', f'FCCAnalyses::ReconstructedParticle::recoilBuilder({ecm} + 0.002)(zll)')
-    df = df.Define('zll_recoil_m_sqrtsDw', f'FCCAnalyses::ReconstructedParticle::recoilBuilder({ecm} - 0.002)(zll)')
+    df = df.Define('zll_recoil_sqrtsUp', f'FCCAnalyses::ReconstructedParticle::recoilBuilder({ecm} + 0.002)(zll)')
+    df = df.Define('zll_recoil_sqrtsDw', f'FCCAnalyses::ReconstructedParticle::recoilBuilder({ecm} - 0.002)(zll)')
 
     df = df.Define('zll_recoil_m_sqrtsUp',   'FCCAnalyses::ReconstructedParticle::get_mass(zll_recoil_sqrtsUp)[0]')
     df = df.Define('zll_recoil_m_sqrtsDown', 'FCCAnalyses::ReconstructedParticle::get_mass(zll_recoil_sqrtsDw)[0]')
