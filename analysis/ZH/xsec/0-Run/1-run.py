@@ -80,6 +80,8 @@ cats = arg.cat.split('-')                      # Decay categories: ['ee'] or ['e
 ecms = [int(e) for e in arg.ecm.split('-')]  # Energies: [240] or [240, 365]
 
 scripts = [script_map[s] for s in arg.run.split('-')]
+if 'pre-selection' in scripts and not arg.run_batch:
+    LOGGER.warning("You will run 'pre-selection' without --run-batch which is not recommended")
 
 # Base path for MVA analysis scripts
 path = f'{loc.ROOT}/1-MVAInputs'
