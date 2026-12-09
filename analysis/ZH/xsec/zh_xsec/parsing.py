@@ -19,7 +19,7 @@ Examples:
 
 '''
 
-from argparse import ArgumentParser, BooleanOptionalAction
+from argparse import ArgumentParser, BooleanOptionalAction, _ArgumentGroup
 
 from parsing import (
     add_plot_args,
@@ -43,9 +43,12 @@ from parsing import (
 ## GENERAL ARGUMENTS ##
 #######################
 
-def add_xsec_selection_args(parser: ArgumentParser) -> None:
+def add_xsec_selection_args(
+        parser: ArgumentParser,
+        group: _ArgumentGroup | None = None
+) -> None:
     '''Add selection options shared by MVA and measurement scripts.'''
-    args = parser.add_argument_group('Selection arguments')
+    args = group if group is not None else parser.add_argument_group('Selection arguments')
     # Temporary argument
     args.add_argument(
         '--jan',
@@ -55,9 +58,12 @@ def add_xsec_selection_args(parser: ArgumentParser) -> None:
     )
 
 
-def add_xsec_sample_selection_args(parser: ArgumentParser) -> None:
+def add_xsec_sample_selection_args(
+        parser: ArgumentParser,
+        group: _ArgumentGroup | None = None
+) -> None:
     '''Add sample filtering options shared by selection scripts.'''
-    args = parser.add_argument_group('Sample-selection arguments')
+    args = group if group is not None else parser.add_argument_group('Sample-selection arguments')
     args.add_argument(
         '--only-sig',
         action='store_true',
@@ -77,9 +83,12 @@ def add_xsec_sample_selection_args(parser: ArgumentParser) -> None:
 ################################
 
 # 1-MVAInputs/final-selection.py specific argument
-def add_final_bdt_selection_args(parser: ArgumentParser) -> None:
+def add_final_bdt_selection_args(
+        parser: ArgumentParser,
+        group: _ArgumentGroup | None = None
+) -> None:
     '''Add options specific to final-selection scripts.'''
-    args = parser.add_argument_group('Final-selection arguments')
+    args = group if group is not None else parser.add_argument_group('Final-selection arguments')
     args.add_argument(
         '--bdt-sel',
         type=str,
@@ -90,14 +99,18 @@ def add_final_bdt_selection_args(parser: ArgumentParser) -> None:
         '--weight-suffix',
         type=str,
         default='weights',
+        metavar='WEIGHT',
         help='BDT cut to use for high/low score region separation (default: weights)'
     )
 
 
 # 1-MVAInputs/plots.py specific arguments
-def add_mva_plot_args(parser: ArgumentParser) -> None:
+def add_mva_plot_args(
+        parser: ArgumentParser,
+        group: _ArgumentGroup | None = None
+) -> None:
     '''Add options specific to MVA input plotting.'''
-    args = parser.add_argument_group('Plot arguments')
+    args = group if group is not None else parser.add_argument_group('Plot arguments')
     args.add_argument(
         '--exclusive-decays',
         action='store_true',
@@ -117,30 +130,37 @@ def add_mva_plot_args(parser: ArgumentParser) -> None:
 ### 2-BDT SPECIFIC ARGUMENTS ###
 ################################
 
-def add_bdt_inputs(parser: ArgumentParser) -> None:
+def add_bdt_inputs(
+        parser: ArgumentParser,
+        group: _ArgumentGroup | None = None
+) -> None:
     '''Add BDT inputs script specific arguments'''
-    args = parser.add_argument_group('BDT inputs arguments')
+    args = group if group is not None else parser.add_argument_group('BDT inputs arguments')
     args.add_argument(
         '--all-inputs',
-        action=BooleanOptionalAction,
-        default=True,
-        help='Use all the events in each mode for the training (default: True)'
+        action='store_true',
+        default=False,
+        help='Use all the events in each mode for the training (default: False)'
     )
     args.add_argument(
         '--n-max',
         type=int,
-        default=1_000_000,
-        help='Maximum number of events per mode (default: 1,000,000)'
+        default=2_500_000,
+        help='Maximum number of events per mode (default: 2,500,000)'
     )
     args.add_argument(
         '--test-size',
         type=float,
         default=0.5,
+        metavar='FRACTION',
         help='Validation/Training splitting fraction (default: 0.5)'
     )
 
-def add_bdt_training(parser: ArgumentParser) -> None:
-    args = parser.add_argument_group('BDT training arguments')
+def add_bdt_training(
+        parser: ArgumentParser,
+        group: _ArgumentGroup | None = None
+) -> None:
+    args = group if group is not None else parser.add_argument_group('BDT training arguments')
     args.add_argument(
         '--use-weights',
         action='store_true',
@@ -151,13 +171,17 @@ def add_bdt_training(parser: ArgumentParser) -> None:
         '--weight-name',
         type=str,
         default='train_weight',
+        metavar='NAME',
         help="Name of the weight used for the BDT training (default: 'train_weight')"
     )
 
 
-def add_bdt_eval(parser: ArgumentParser) -> None:
+def add_bdt_eval(
+        parser: ArgumentParser,
+        group: _ArgumentGroup | None = None
+) -> None:
     '''Add BDT evaluation arguments (metric, tree, optionally check, hl).'''
-    args = parser.add_argument_group('Evaluation arguments')
+    args = group if group is not None else parser.add_argument_group('Evaluation arguments')
     args.add_argument(
         '--metric',
         action=BooleanOptionalAction,
@@ -190,11 +214,15 @@ def add_bdt_eval(parser: ArgumentParser) -> None:
 ### 3-MEASUREMENT SPECIFIC ARGUMENTS ###
 ########################################
 
-def add_plots_args(parser: ArgumentParser) -> None:
+def add_plots_args(
+        parser: ArgumentParser,
+        group: _ArgumentGroup | None = None
+) -> None:
     '''Add plots arguments (yields, decay, make, scan)'''
-    args = parser.add_argument_group('Plots arguments')
+    args = group if group is not None else parser.add_argument_group('Plots arguments')
     args.add_argument(
-        '--yields',
+        '--yield',
+        dest='yields',
         action=BooleanOptionalAction,
         default=True,
         help='Make yields plots'
@@ -223,23 +251,14 @@ def add_plots_args(parser: ArgumentParser) -> None:
         default=True,
         help='Include <sel>_high/_low selection to plot'
     )
-    args.add_argument(
-        '--hlsel',
-        type=str,
-        default='Baseline-Baseline_miss-Baseline_sep-Baseline_vis-Baseline_inv-test',
-        help='sels to include in the hl plot'
-    )
-    args.add_argument(
-        '--hl-include',
-        type=str,
-        default='',
-        help='Selections to include in the hl plots'
-    )
 
 
-def add_cutflow_args(parser: ArgumentParser) -> None:
+def add_cutflow_args(
+        parser: ArgumentParser,
+        group: _ArgumentGroup | None = None
+) -> None:
     '''Add cutflow argument (tot)'''
-    args = parser.add_argument_group('Cutflow arguments')
+    args = group if group is not None else parser.add_argument_group('Cutflow arguments')
     args.add_argument(
         '--tot',
         action=BooleanOptionalAction,
@@ -264,9 +283,18 @@ def add_cutflow_args(parser: ArgumentParser) -> None:
 ### 4-COMBINE SPECIFIC ARGUMENTS ###
 ####################################
 
-def add_polarization(parser: ArgumentParser) -> None:
+def add_polarization(
+        parser: ArgumentParser,
+        group: _ArgumentGroup | None = None
+) -> None:
     '''Add polarization and luminosity scaling arguments.'''
-    args = parser.add_argument_group('Polarization arguments')
+    args = group if group is not None else parser.add_argument_group('Polarization arguments')
+    args.add_argument(
+        '--ILC',
+        action='store_true',
+        default=False,
+        help='Scale to ILC luminosity'
+    )
     args.add_argument(
         '--polL',
         action='store_true',
@@ -279,34 +307,32 @@ def add_polarization(parser: ArgumentParser) -> None:
         default=False,
         help='Scale to right polarization'
     )
+
+
+def add_combine_args(
+        parser: ArgumentParser,
+        group: _ArgumentGroup | None = None
+) -> None:
+    args = group if group is not None else parser.add_argument_group('Combine arguments')
     args.add_argument(
-        '--ILC',
-        action='store_true',
-        default=False,
-        help='Scale to ILC luminosity'
-    )
-
-
-def add_combine_args(parser: ArgumentParser) -> None:
-    parser.add_argument(
         '--mc-stats',
         action='store_true',
         default=False,
         help='Include MC statistical uncertainties (default: False)'
     )
-    parser.add_argument(
+    args.add_argument(
         '--rebin',
         type=int,
         default=1,
         help='Histogram rebinning factor (default: 1)'
     )
-    parser.add_argument(
+    args.add_argument(
         '--intLumi',
         type=float,
         default=1.,
         help='Luminosity scaling factor for normalization'
     )
-    parser.add_argument(
+    args.add_argument(
         '--rescale',
         default=False,
         action='store_true',
@@ -323,8 +349,12 @@ def add_combine_args(parser: ArgumentParser) -> None:
 ## GENERAL ARGUMENTS ##
 #######################
 
-def add_fit_args(parser: ArgumentParser, npoint_default: int = 100) -> None:
-    args = parser.add_argument_group('Fit arguments')
+def add_fit_args(
+        parser: ArgumentParser,
+        npoint_default: int = 100,
+        group: _ArgumentGroup | None = None
+) -> None:
+    args = group if group is not None else parser.add_argument_group('Fit arguments')
     args.add_argument(
         '--lep', '--leptonic',
         action='store_true',
@@ -387,8 +417,12 @@ def add_fit_args(parser: ArgumentParser, npoint_default: int = 100) -> None:
     )
 
 
-def add_bias_fit_args(parser: ArgumentParser, default_target: str = '') -> None:
-    args = parser.add_argument_group('Fit arguments specific to bias test')
+def add_bias_fit_args(
+        parser: ArgumentParser,
+        default_target: str = '',
+        group: _ArgumentGroup | None = None
+) -> None:
+    args = group if group is not None else parser.add_argument_group('Fit arguments specific to bias test')
     args.add_argument(
         '--target',
         type=str,
@@ -407,8 +441,11 @@ def add_bias_fit_args(parser: ArgumentParser, default_target: str = '') -> None:
 ## SCRIPT SPECIFIC ARGUMENTS ##
 ###############################
 
-def add_fit_plot_args(parser: ArgumentParser) -> None:
-    args = parser.add_argument_group('Fit plot arguments')
+def add_fit_plot_args(
+        parser: ArgumentParser,
+        group: _ArgumentGroup | None = None
+) -> None:
+    args = group if group is not None else parser.add_argument_group('Fit plot arguments')
     args.add_argument(
         "--param",
         default="r",
@@ -478,14 +515,18 @@ def add_fit_plot_args(parser: ArgumentParser) -> None:
         type=str,
         default='',
         choices=['', 'cat', 'ecm', 'sel', 'decay'],
-        help='Choose which parameter to compare'
+        metavar='PARAMETER',
+        help="Choose which parameter to compare ['', 'cat', 'ecm', 'sel', 'decay' (for bias test only)]"
     )
 
 
-def add_bias_args(parser: ArgumentParser,
-                  default_pert: float = 1.05) -> None:
+def add_bias_args(
+        parser: ArgumentParser,
+        default_pert: float = 1.05,
+        group: _ArgumentGroup | None = None
+) -> None:
     '''Add bias test specific arguments (freeze, float, plot_dc).'''
-    args = parser.add_argument_group('Bias test arguments')
+    args = group if group is not None else parser.add_argument_group('Bias test arguments')
     args.add_argument(
         '--pert',
         type=float,
@@ -536,8 +577,11 @@ def add_bias_args(parser: ArgumentParser,
     )
 
 
-def add_nlo_args(parser: ArgumentParser) -> None:
-    args = parser.add_argument_group('Self-coupling fit specific arguments')
+def add_nlo_args(
+        parser: ArgumentParser,
+        group: _ArgumentGroup | None = None
+) -> None:
+    args = group if group is not None else parser.add_argument_group('Self-coupling fit specific arguments')
     args.add_argument(
         '--model',
         type=str,
@@ -551,8 +595,11 @@ def add_nlo_args(parser: ArgumentParser) -> None:
         help='Profile the other parameters to do the fit (only available for multi-parameter fit)'
     )
 
-def add_nlo_bias_args(parser: ArgumentParser) -> None:
-    args = parser.add_argument_group('Self-coupling bias test arguments')
+def add_nlo_bias_args(
+        parser: ArgumentParser,
+        group: _ArgumentGroup | None = None
+) -> None:
+    args = group if group is not None else parser.add_argument_group('Self-coupling bias test arguments')
     args.add_argument(
         '--coefficients',
         nargs='+',
@@ -602,11 +649,14 @@ def mva_preselection_parser(description: str | None = None) -> ArgumentParser:
     parser = base_parser(
         description or 'Pre-selection Script',
         include_cat=True, include_ecm=True)
-    add_selection_args(parser)
-    add_xsec_selection_args(parser)
+    selection_group = parser.add_argument_group('Selection arguments')
+    add_selection_args(parser, selection_group)
+    add_xsec_selection_args(parser, selection_group)
+    sample_group = parser.add_argument_group('Sample-selection arguments')
+    add_xsec_sample_selection_args(parser, sample_group)
+    add_sample_selection_args(parser, sample_group)
+
     add_preselection_args(parser)
-    add_sample_selection_args(parser)
-    add_xsec_sample_selection_args(parser)
     return parser
 
 # Parser for 1-MVAInputs/final-selection.py
@@ -615,11 +665,15 @@ def mva_final_selection_parser(description: str | None = None) -> ArgumentParser
         description or 'Final-selection Script',
         include_cat=True, include_ecm=True,
         include_sel=True, sel_multi=True, sel_default='all')
-    add_selection_args(parser)
-    add_xsec_selection_args(parser)
-    add_final_selection_args(parser)
-    add_sample_selection_args(parser)
-    add_xsec_sample_selection_args(parser)
+    selection_group = parser.add_argument_group('Selection arguments')
+    add_selection_args(parser, selection_group)
+    add_xsec_selection_args(parser, selection_group)
+    sample_group = parser.add_argument_group('Sample-selection arguments')
+    add_xsec_sample_selection_args(parser, sample_group)
+    add_sample_selection_args(parser, sample_group)
+
+    final_group = parser.add_argument_group('Final-selection arguments')
+    add_final_selection_args(parser, final_group)
     return parser
 
 # Parser for 1-MVAInputs/plots.py
@@ -628,10 +682,12 @@ def mva_plots_parser(description: str | None = None) -> ArgumentParser:
         description or 'Plot Script',
         include_cat=True, include_ecm=True,
         include_sel=True, sel_multi=True, sel_default='all')
-    add_selection_args(parser)
-    add_xsec_selection_args(parser)
-    add_plot_args(parser)
-    add_mva_plot_args(parser)
+    selection_group = parser.add_argument_group('Selection arguments')
+    add_selection_args(parser, selection_group)
+    add_xsec_selection_args(parser, selection_group)
+    plot_group = parser.add_argument_group('Plot arguments')
+    add_plot_args(parser, group=plot_group)
+    add_mva_plot_args(parser, plot_group)
     return parser
 
 
@@ -679,11 +735,13 @@ def measurement_preselection_parser(description: str | None = None) -> ArgumentP
     parser = base_parser(
         description or 'Pre-selection Script',
         include_cat=True, include_ecm=True)
-    add_selection_args(parser)
-    add_xsec_selection_args(parser)
+    selection_group = parser.add_argument_group('Selection arguments')
+    add_selection_args(parser, selection_group)
+    add_xsec_selection_args(parser, selection_group)
     add_preselection_args(parser)
-    add_sample_selection_args(parser)
-    add_xsec_sample_selection_args(parser)
+    sample_group = parser.add_argument_group('Sample-selection arguments')
+    add_xsec_sample_selection_args(parser, sample_group)
+    add_sample_selection_args(parser, sample_group)
     return parser
 
 # Parser for 3-Measurement/final-selection.py
@@ -692,12 +750,15 @@ def measurement_final_selection_parser(description: str | None = None) -> Argume
         description or 'Final-selection Script',
         include_cat=True, include_ecm=True,
         include_sel=True, sel_multi=True, sel_default='all')
-    add_selection_args(parser)
-    add_xsec_selection_args(parser)
-    add_final_selection_args(parser)
-    add_final_bdt_selection_args(parser)
-    add_sample_selection_args(parser)
-    add_xsec_sample_selection_args(parser)
+    selection_group = parser.add_argument_group('Selection arguments')
+    add_selection_args(parser, selection_group)
+    add_xsec_selection_args(parser, selection_group)
+    final_group = parser.add_argument_group('Final-selection arguments')
+    add_final_selection_args(parser, final_group)
+    add_final_bdt_selection_args(parser, final_group)
+    sample_group = parser.add_argument_group('Sample-selection arguments')
+    add_xsec_sample_selection_args(parser, sample_group)
+    add_sample_selection_args(parser, sample_group)
     return parser
 
 # Parser for 3-Measurement/plots.py
@@ -716,8 +777,9 @@ def measurement_cutflow_parser(description: str | None = None) -> ArgumentParser
         description or 'Cutflow Script',
         include_cat=True, include_ecm=True,
         include_sel=True, sel_multi=True, sel_default='Baseline')
-    add_selection_args(parser)
-    add_xsec_selection_args(parser)
+    selection_group = parser.add_argument_group('Selection arguments')
+    add_selection_args(parser, selection_group)
+    add_xsec_selection_args(parser, selection_group)
     add_plot_args(parser)
     add_cutflow_args(parser)
     return parser
@@ -743,7 +805,7 @@ def combine_parser(description: str | None = None) -> ArgumentParser:
         description or 'Datacard making script',
         include_cat=True, cat_multi=True,
         include_ecm=True, ecm_multi=True,
-        include_sel=True, sel_multi=True)
+        include_sel=True, sel_multi=True, sel_default='Baseline')
     add_combine_args(parser)
     return parser
 
@@ -758,7 +820,7 @@ def fit_parser(description: str | None = None) -> ArgumentParser:
     parser = base_parser(
         description or 'Fit Script',
         include_cat=True, allow_empty=True, include_ecm=True,
-        include_sel=True)
+        include_sel=True, sel_default='Baseline')
     add_fit_args(parser)
     add_bias_fit_args(parser)
     return parser
@@ -769,7 +831,7 @@ def fit_plots_parser(description: str | None = None) -> ArgumentParser:
         description or 'Fit Plots Script',
         include_cat=True, cat_multi=True, cat_default='', allow_empty=True,
         include_ecm=True, ecm_multi=True,
-        include_sel=True, sel_multi=True)
+        include_sel=True, sel_multi=True, sel_default='Baseline')
     add_plot_args(parser, False, False)
     add_fit_plot_args(parser)
     return parser
@@ -779,12 +841,12 @@ def bias_test_parser(description: str | None = None) -> ArgumentParser:
     parser = base_parser(
         description or 'Bias Test Script',
         include_cat=True, allow_empty=True, include_ecm=True,
-        include_sel=True)
+        include_sel=True, sel_default='Baseline')
+    add_combine_args(parser)
+    add_polarization(parser)
     add_fit_args(parser)
     add_bias_fit_args(parser, 'bb')
     add_bias_args(parser, 1.05)
-    add_polarization(parser)
-    add_combine_args(parser)
     return parser
 
 
@@ -798,17 +860,17 @@ def self_coupling_fit_parser(description: str | None = None) -> ArgumentParser:
     parser = base_parser(
         description or 'Fit Script',
         include_cat=True, allow_empty=True,
-        include_sel=True)
+        include_sel=True, sel_default='Baseline')
     add_fit_args(parser, 30)
     add_nlo_args(parser)
     add_bias_fit_args(parser)
     return parser
 
-
+# Parser for 6-Self-coupling/bias_test.py
 def self_coupling_bias_test_parser(description: str | None = None) -> ArgumentParser:
     parser = base_parser(
         description or 'Self-coupling Bias Test Script',
-        include_cat=True, allow_empty=True, include_sel=True)
+        include_cat=True, allow_empty=True, include_sel=True, sel_default='Baseline')
     add_fit_args(parser, 30)
     add_nlo_args(parser)
     add_combine_args(parser)
@@ -820,7 +882,7 @@ def self_coupling_plots_parser(description: str | None = None) -> ArgumentParser
     parser = base_parser(
         description or 'Fit Plots Script',
         include_cat=True, cat_multi=True, cat_default='', allow_empty=True,
-        include_sel=True, sel_multi=True)
+        include_sel=True, sel_multi=True, sel_default='Baseline')
     add_plot_args(parser, False, False)
     add_fit_plot_args(parser)
     add_nlo_args(parser)
@@ -838,15 +900,19 @@ def MVAInputs_parser(description: str | None = None) -> ArgumentParser:
                          include_cat=True, cat_multi=True, cat_default='ee-mumu',
                          include_ecm=True, ecm_multi=True,
                          include_sel=True, sel_multi=True, sel_default='all')
-    add_run_argument(parser, 3)
-    add_selection_args(parser)
-    add_xsec_selection_args(parser)
+    add_run_argument(parser, 3, '2-3')
+    selection_group = parser.add_argument_group('Selection arguments')
+    add_selection_args(parser, selection_group)
+    add_xsec_selection_args(parser, selection_group)
+    sample_group = parser.add_argument_group('Sample-selection arguments')
+    add_xsec_sample_selection_args(parser, sample_group)
+    add_sample_selection_args(parser, sample_group)
+    
     add_preselection_args(parser)
-    add_sample_selection_args(parser)
-    add_xsec_sample_selection_args(parser)
     add_final_selection_args(parser)
-    add_plot_args(parser)
-    add_mva_plot_args(parser)
+    plot_group = parser.add_argument_group('Plot arguments')
+    add_plot_args(parser, group=plot_group)
+    add_mva_plot_args(parser, plot_group)
     return parser
 
 # Parser for 0-Run/2-run.py
@@ -855,7 +921,7 @@ def BDT_parser(description: str | None = None) -> ArgumentParser:
                          include_cat=True, cat_multi=True, cat_default='ee-mumu',
                          include_ecm=True, ecm_multi=True,
                          include_sel=True, sel_multi=True)
-    add_run_argument(parser, 3)
+    add_run_argument(parser, 3, '1-2-3')
     add_bdt_inputs(parser)
     add_bdt_training(parser)
     add_bdt_eval(parser)
@@ -867,16 +933,22 @@ def Measurement_parser(description: str | None = None) -> ArgumentParser:
                          include_cat=True, cat_multi=True, cat_default='ee-mumu',
                          include_ecm=True, ecm_multi=True,
                          include_sel=True, sel_multi=True, sel_default='all')
-    add_run_argument(parser, 4)
-    add_selection_args(parser)
-    add_xsec_selection_args(parser)
+    add_run_argument(parser, 4, '2-3')
+    selection_group = parser.add_argument_group('Selection arguments')
+    add_selection_args(parser, selection_group)
+    add_xsec_selection_args(parser, selection_group)
+    sample_group = parser.add_argument_group('Sample-selection arguments')
+    add_xsec_sample_selection_args(parser, sample_group)
+    add_sample_selection_args(parser, sample_group)
+
     add_preselection_args(parser)
-    add_sample_selection_args(parser)
-    add_xsec_sample_selection_args(parser)
-    add_final_selection_args(parser)
-    add_final_bdt_selection_args(parser)
-    add_plot_args(parser)
-    add_plots_args(parser)
+
+    final_group = parser.add_argument_group('Final-selection arguments')
+    add_final_selection_args(parser, final_group)
+    add_final_bdt_selection_args(parser, final_group)
+    plot_group = parser.add_argument_group('Plots arguments')
+    add_plot_args(parser, group=plot_group)
+    add_plots_args(parser, plot_group)
     add_cutflow_args(parser)
     return parser
 
@@ -897,11 +969,26 @@ def Fit_parser(description: str | None = None) -> ArgumentParser:
                          include_cat=True, cat_multi=True, cat_default='ee-mumu',
                          include_ecm=True, ecm_multi=True,
                          include_sel=True, sel_multi=True)
-    add_run_argument(parser, 2)
+    add_run_argument(parser, 2, '1')
     add_fit_args(parser)
     add_bias_fit_args(parser, 'bb')
     add_bias_args(parser)
+    add_combine_args(parser)
     add_polarization(parser)
+    return parser
+
+# Parser for 0-Run/6-run.py
+def Self_coupling_parser(description: str | None = None) -> ArgumentParser:
+    parser = base_parser(description or 'Run Self-coupling pipeline',
+                         include_cat=True, cat_multi=True, cat_default='ee-mumu',
+                         include_sel=True, sel_multi=True)
+    add_run_argument(parser, 2, '1')
+    fit_group = parser.add_argument_group('Self-coupling fit arguments')
+    add_fit_args(parser, 30, fit_group)
+    add_nlo_args(parser, fit_group)
+    bias_group = parser.add_argument_group('Self-coupling bias test arguments')
+    add_bias_fit_args(parser, group=bias_group)
+    add_nlo_bias_args(parser, bias_group)
     add_combine_args(parser)
     return parser
 
@@ -918,11 +1005,12 @@ def create_parser(
          ) -> ArgumentParser:
     '''Dispatch to a script parser or aggregate a whole directory parser.'''
     if script is None:
-        if directory == '1-MVAInputs':   return MVAInputs_parser(description)
-        if directory == '2-BDT':         return BDT_parser(description)
-        if directory == '3-Measurement': return Measurement_parser(description)
-        if directory == '4-Combine':     return Combine_parser(description)
-        if directory == '5-Fit':         return Fit_parser(description)
+        if directory == '1-MVAInputs':     return MVAInputs_parser(description)
+        if directory == '2-BDT':           return BDT_parser(description)
+        if directory == '3-Measurement':   return Measurement_parser(description)
+        if directory == '4-Combine':       return Combine_parser(description)
+        if directory == '5-Fit':           return Fit_parser(description)
+        if directory == '6-Self-coupling': return Self_coupling_parser(description)
         raise ValueError(f'Unknown parser directory: {directory}')
 
     # 1-MVAInputs directory

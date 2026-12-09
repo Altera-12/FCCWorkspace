@@ -33,7 +33,7 @@ def add_cat_argument(
     allow_empty: bool = False,
     default: str | None = None,
     allow_qq: bool = True,
-    group: str | None = None
+    group: _ArgumentGroup | None = None
 ) -> None:
     '''Add --cat/--cats argument for final state selection.'''
 
@@ -50,7 +50,7 @@ def add_cat_argument(
     if allow_empty: choices.append('')
 
     if group is None:
-        group: _ArgumentGroup = parser.add_argument_group('General arguments')
+        group = parser.add_argument_group('General arguments')
 
     # Use metavar to show a concise pattern instead of listing all choices
     help_text = ('Final state lepton category: ee, mumu' + ', qq' if allow_qq else '' +
@@ -58,7 +58,7 @@ def add_cat_argument(
                  f' (default: "{def_value}")')
 
     group.add_argument(
-        '--cat', '--cats',
+        '--cats' if multi else '--cat',
         type=str,
         default=def_value,
         choices=choices,
@@ -71,7 +71,7 @@ def add_ecm_argument(
     parser: ArgumentParser,
     multi: bool = False,
     default: int | str | None = None,
-    group: str | None = None
+    group: _ArgumentGroup | None = None
 ) -> None:
     '''Add --ecm/--ecms argument for center-of-mass energy.'''
     if default is None:
@@ -85,19 +85,18 @@ def add_ecm_argument(
             raise TypeError('Either int or str type are supported')
 
     if group is None:
-        group: _ArgumentGroup = parser.add_argument_group('General arguments')
+        group = parser.add_argument_group('General arguments')
 
-    metavar = 'ENERGIES' if multi else 'ENERGY'
     help_text = ('Center-of-mass energy in GeV: 240 or 365' +
                  (' or combinations separated by dash like 240-365' if multi else '') +
                  ' (default: 240)')
 
     group.add_argument(
-        '--ecm', '--ecms',
+        '--ecms' if multi else '--ecm',
         type=str if multi else int,
         default=default,
         choices=['240', '365', '240-365', '365-240'] if multi else [240, 365],
-        metavar=metavar,
+        metavar='ENERGIES' if multi else 'ENERGY',
         help=help_text
     )
 
@@ -106,11 +105,11 @@ def add_sel_argument(
     parser: ArgumentParser,
     default: str = '',
     multi: bool = False,
-    group: str | None = None
+    group: _ArgumentGroup | None = None
 ) -> None:
     '''Add --sel argument for single selection strategy.'''
     if group is None:
-        group: _ArgumentGroup = parser.add_argument_group('General arguments')
+        group = parser.add_argument_group('General arguments')
     if multi:
         group.add_argument(
             '--sels',
@@ -131,7 +130,7 @@ def add_run_argument(
     parser: ArgumentParser,
     n_stages: int = 3,
     default: str = '2-3',
-    group: str | None = None
+    group: _ArgumentGroup | None = None
 ) -> None:
     '''Add --run argument for pipeline stage selection.'''
     if n_stages == 2:
@@ -145,7 +144,7 @@ def add_run_argument(
         raise ValueError(f'n_stages must be 2, 3, or 4, got {n_stages}')
 
     if group is None:
-        group: ArgumentParser = parser.add_argument_group('Execution arguments')
+        group = parser.add_argument_group('Execution arguments')
 
     help_text = f'Pipeline stages to execute (1-{n_stages} or combinations separated by dash) (default: {default})'
 
@@ -161,11 +160,11 @@ def add_run_argument(
 
 def add_verbose_argument(
     parser: ArgumentParser,
-    group: str | None = None
+    group: _ArgumentGroup | None = None
 ) -> None:
     '''Add mutually exclusive verbosity options.'''
     if group is None:
-        group: _ArgumentGroup = parser.add_argument_group('General arguments')
+        group = parser.add_argument_group('Verbosity arguments')
     verbosity = group.add_mutually_exclusive_group()
     verbosity.add_argument(
         '-v', '--verbose', dest='verbose', action='store_const', const=1,
@@ -203,9 +202,12 @@ def add_verbose_argument(
 ## GENERAL ARGUMENTS ##
 #######################
 
-def add_selection_args(parser: ArgumentParser) -> None:
+def add_selection_args(
+        parser: ArgumentParser,
+        group: _ArgumentGroup | None = None
+) -> None:
     '''Add selection options shared by MVA and measurement scripts.'''
-    args = parser.add_argument_group('Selection arguments')
+    args = group if group is not None else parser.add_argument_group('Selection arguments')
     args.add_argument(
         '--do-test',
         action='store_true',
@@ -214,9 +216,12 @@ def add_selection_args(parser: ArgumentParser) -> None:
     )
 
 
-def add_sample_selection_args(parser: ArgumentParser) -> None:
+def add_sample_selection_args(
+        parser: ArgumentParser,
+        group: _ArgumentGroup | None = None
+) -> None:
     '''Add sample filtering options shared by selection scripts.'''
-    args = parser.add_argument_group('Sample-selection arguments')
+    args = group if group is not None else parser.add_argument_group('Sample-selection arguments')
     args.add_argument(
         '--include',
         type=str,
@@ -237,18 +242,22 @@ def add_sample_selection_args(parser: ArgumentParser) -> None:
 ################################
 
 # 1-MVAInputs/pre-selection.py specific argument
-def add_preselection_args(parser: ArgumentParser) -> None:
+def add_preselection_args(
+        parser: ArgumentParser,
+        group: _ArgumentGroup | None = None
+) -> None:
     '''Add execution options specific to pre-selection scripts.'''
-    args = parser.add_argument_group('Pre-selection arguments')
+    args = group if group is not None else parser.add_argument_group('Pre-selection arguments')
     args.add_argument(
         '--job-flavor',
         type=str,
         default='workday',
         choices=['espresso', 'microcentury', 'longlunch',
                  'workday', 'tomorrow', 'testmatch', 'nextweek'],
+        metavar='FLAVOR',
         help='Job flavour for HTCondor (default: workday): '
-        'espresso (20 min),'
-        'microcentury (1 h), longlunch (2 h), workday (8 h),'
+        'espresso (20 min), '
+        'microcentury (1 h), longlunch (2 h), workday (8 h), '
         'tomorrow (1 d), testmatch (3 d), nextweek (1 w)'
     )
     args.add_argument(
@@ -259,20 +268,23 @@ def add_preselection_args(parser: ArgumentParser) -> None:
     )
 
 # 1-MVAInputs/final-selection.py specific argument
-def add_final_selection_args(parser: ArgumentParser) -> None:
+def add_final_selection_args(
+        parser: ArgumentParser,
+        group: _ArgumentGroup | None = None
+) -> None:
     '''Add options specific to final-selection scripts.'''
-    args = parser.add_argument_group('Final-selection arguments')
-    args.add_argument(
-        '--do-tree',
-        action='store_true',
-        default=False,
-        help='Save ROOT TTrees in addition to histograms (default: False)'
-    )
+    args = group if group is not None else parser.add_argument_group('Final-selection arguments')
     args.add_argument(
         '--do-sel0',
         action='store_true',
         default=False,
         help="Include 'No cut selection' in cutList"
+    )
+    args.add_argument(
+        '--do-tree',
+        action='store_true',
+        default=False,
+        help='Save ROOT TTrees in addition to histograms (default: False)'
     )
 
 
@@ -280,15 +292,17 @@ def add_final_selection_args(parser: ArgumentParser) -> None:
 def add_plot_args(
         parser: ArgumentParser,
         include_var: bool = True,
-        include_sig_scale: bool = True
+        include_sig_scale: bool = True,
+        group: _ArgumentGroup | None = None
 ) -> None:
     '''Add options specific to MVA input plotting.'''
-    args = parser.add_argument_group('Plot arguments')
+    args = group if group is not None else parser.add_argument_group('Plot arguments')
     if include_var:
         args.add_argument(
             '--variables',
             type=str,
             default='all',
+            metavar='VARS',
             help='Variables to plot (default: all)'
         )
     args.add_argument(
@@ -296,6 +310,7 @@ def add_plot_args(
         type=str,
         default='png',
         choices=['png', 'pdf', 'png-pdf', 'pdf-png'],
+        metavar='FORMATS',
         help='Output file formats (default: png)'
     )
     if include_sig_scale:
@@ -303,6 +318,7 @@ def add_plot_args(
             '--scale-sig',
             type=float,
             default=1.,
+            metavar='SCALE',
             help='Signal scaling in plots (default: 1)'
         )
 
@@ -327,17 +343,17 @@ def base_parser(
         sel_default: str = '',
          ) -> ArgumentParser:
     '''Create the common parser shell used by script-specific builders.'''
-    parser    = ArgumentParser(description=description)
-    general   = parser.add_argument_group('General arguments')
+    parser  = ArgumentParser(description=description)
+    general = parser.add_argument_group('General arguments')
 
     if include_cat:
         add_cat_argument(parser, cat_multi, allow_empty, cat_default, allow_qq, general)
     if include_ecm:
         add_ecm_argument(parser, ecm_multi, ecm_default, general)
-    add_verbose_argument(parser, general)
-
     if include_sel:
         add_sel_argument(parser, sel_default, sel_multi, general)
+    add_verbose_argument(parser)
+
     return parser
 
 
