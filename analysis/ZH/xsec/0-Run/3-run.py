@@ -111,7 +111,7 @@ def main(cat: str, ecm: int, script: str) -> None:
     Args:
         cat (str): Lepton channel identifier ('ee', 'mumu' or 'qq').
         ecm (int): Center-of-mass energy in GeV (240 or 365).
-        script (str): Stage script name ('pre-selection', 'final-selection', or 'plots').
+        script (str): Stage script name ('pre-selection', 'final-selection', 'plots' or 'cutflow').
 
     Returns:
         int: Return code from the subprocess.
