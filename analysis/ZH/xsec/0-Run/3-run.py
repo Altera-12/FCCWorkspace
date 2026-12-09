@@ -78,7 +78,15 @@ ecms = [int(e) for e in arg.ecm.split('-')]  # Energies: [240] or [240, 365]
 
 scripts = [script_map[s] for s in arg.run.split('-')]
 if 'pre-selection' in scripts and not arg.run_batch:
-    LOGGER.warning("You will run 'pre-selection' without --run-batch which is not recommended")
+    LOGGER.warning("You will run 'pre-selection' without --run-batch which is not recommended\n"
+                   'Are you sure you want to run the pre-selection on local? [y/n]: ')
+    answer = input('Write your answer there: ')
+    while answer.lower() not in ['y', 'n', 'yes', 'no']:
+        LOGGER.error(f'{answer = } is not an expected answer, choose between [y, n, yes, no]')
+        answer = input('Write your answer there: ')
+    if answer in ['n', 'no']:
+        LOGGER.info('Aborting execution...')
+        exit(0)
 
 
 # Base path for Measurement analysis scripts
